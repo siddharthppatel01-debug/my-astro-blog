@@ -1,0 +1,96 @@
+---
+export async function getStaticPaths() {
+  const posts = await Astro.glob('../../posts/*.md');
+  return posts.map((post) => {
+    const slug = post.file.split('/').pop().replace('.md', '');
+    return {
+      params: { slug },
+      props: { post },
+    };
+  });
+}
+
+const { post } = Astro.props;
+const { Content } = post;
+const date = post.frontmatter.date
+  ? new Date(post.frontmatter.date).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+  : '';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{post.frontmatter.title}</title>
+    {post.frontmatter.description && (
+      <meta name="description" content={post.frontmatter.description} />
+    )}
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #f8fafc;
+        color: #0f172a;
+        line-height: 1.75;
+        margin: 0;
+      }
+      header {
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1rem 1.5rem;
+      }
+      .nav-inner {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      .back {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 500;
+      }
+      article {
+        max-width: 760px;
+        margin: 2rem auto;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 2rem;
+      }
+      h1 { font-size: 2rem; line-height: 1.3; margin: 0 0 0.5rem; }
+      .meta { color: #64748b; font-size: 0.9rem; margin-bottom: 1.5rem; }
+      .featured {
+        width: 100%;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+      }
+      .content :global(img) {
+        max-width: 100%;
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+      .content :global(h2) { margin-top: 2rem; }
+      .content :global(p) { margin-bottom: 1rem; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="nav-inner">
+        <a href="/" class="back">← Back to Blog</a>
+      </div>
+    </header>
+
+    <article>
+      <h1>{post.frontmatter.title}</h1>
+      {date && <div class="meta">{date}</div>}
+      {post.frontmatter.image && (
+        <img class="featured" src={post.frontmatter.image} alt={post.frontmatter.title} />
+      )}
+      <div class="content">
+        <Content />
+      </div>
+    </article>
+  </body>
+</html>
